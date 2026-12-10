@@ -273,11 +273,6 @@
   transform-origin: left;
 }
 
-/* End of page */
-.end {
-  height: 1px;
-}
-
 .pathNav {
   display: grid;
   gap: 1rem;
@@ -299,6 +294,7 @@
   align-items: center;
   gap: 1rem;
   min-height: 44px;
+  margin: 0;
 }
 
 .readMark {
@@ -379,8 +375,7 @@ a.detour:hover {
   }
 }
 
-.quietButton,
-.linkButton {
+.quietButton {
   font: inherit;
   font-size: 0.9em;
   min-height: 44px;
@@ -397,14 +392,6 @@ a.detour:hover {
 
 .quietButton:hover {
   border-color: var(--rule);
-}
-
-.linkButton {
-  border: 0;
-  background: transparent;
-  color: var(--link);
-  text-decoration: underline;
-  padding: 0;
 }
 
 /* Bridge cards */
@@ -771,6 +758,80 @@ a.detour:hover {
   color: var(--text-muted);
 }
 
+/* The read check (owner, 2026-12-10): reading is marked only when the reader ticks this box. It
+   rides down the right edge just below the marker (placed by placeWhere in ReaderShell.tsx) and,
+   unlike the marker, never hides, so it is at hand through the threads and notes too. */
+.readCheck {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 14;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 0.6rem 0 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  border-right: 0;
+  border-radius: 999px 0 0 999px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  box-shadow: 0 0.2rem 0.8rem rgb(0 0 0 / 0.1);
+  color: var(--text-strong);
+  font: inherit;
+  font-size: 0.85rem;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  will-change: transform;
+}
+
+.readCheck:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+/* The box itself: empty until ticked, then gold with a dark tick. */
+.readBox {
+  position: relative;
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 2px solid var(--accent);
+  border-radius: 4px;
+  background: transparent;
+}
+
+.readCheck[data-done] .readBox {
+  background: var(--accent);
+}
+
+.readCheck[data-done] .readBox::after {
+  content: '';
+  position: absolute;
+  left: 0.32rem;
+  top: 0.06rem;
+  width: 0.3rem;
+  height: 0.62rem;
+  border-right: 2px solid var(--surface);
+  border-bottom: 2px solid var(--surface);
+  transform: rotate(45deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .readBox {
+    transition: background-color var(--dur-ui) ease;
+  }
+}
+
+.readCheckLabel {
+  color: var(--text-muted);
+}
+
+.readCheck[data-done] .readCheckLabel {
+  color: var(--text-strong);
+}
+
 /* Phones: the chapter and verse alone (the book is in the top bar), so it covers less text. */
 @media (max-width: 520px) {
   .where {
@@ -780,5 +841,14 @@ a.detour:hover {
 
   .whereBook {
     display: none;
+  }
+
+  /* Phones: the box alone, so it covers less of the text. */
+  .readCheckLabel {
+    display: none;
+  }
+
+  .readCheck {
+    padding: 0 0.5rem 0 0.65rem;
   }
 }

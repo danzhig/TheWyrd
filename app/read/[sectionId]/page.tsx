@@ -138,7 +138,6 @@ export default async function ReadPage({ params }: Params) {
       bookId={s.bookId}
       bookName={s.bookName}
       stop={!library && canBeStop(s.id)}
-      readOnOpen={s.status === 'skim'}
       library={library}
       themes={themes}
       threads={threads.map((t) => ({

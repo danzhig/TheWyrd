@@ -65,8 +65,6 @@ export interface ReaderShellProps {
   bookName?: string;
   /** Is this page a stop on the path (counts toward progress)? */
   stop: boolean;
-  /** Mark as read as soon as the page is seen (whole-section skims). */
-  readOnOpen?: boolean;
   /**
    * A library section (Phase 5): its reading goes to the library's own ledger; it is never a stop
    * on the path and never the path's "Continue" place.
@@ -82,9 +80,17 @@ export interface ReaderShellProps {
 
 /**
  * The marker: the chapter and verse of the first verse below the top bar, placed down the right
- * edge in step with the reading (above the Bible tab), hidden where the page has no verses.
+ * edge in step with the reading (above the Bible tab), hidden where the page has no verses. The
+ * read check (owner, 2026-12-10) rides just below it and never hides, so it stays at hand through
+ * the threads and notes at the foot of the page.
  */
-function placeWhere(el: HTMLDivElement | null, t: number) {
+const CHECK_GAP = 40;
+function placeWhere(el: HTMLDivElement | null, t: number, check: HTMLElement | null) {
+  const top = 64;
+  // Both stay above the Bible tab, at 28% from the foot of the screen.
+  const bottom = window.innerHeight * 0.72 - 64 - CHECK_GAP;
+  const y = Math.round(top + t * Math.max(0, bottom - top));
+  if (check) check.style.transform = `translateY(${y + CHECK_GAP}px)`;
   if (!el) return;
   let cv = '';
   for (const v of document.querySelectorAll<HTMLElement>('article [data-cv]')) {
@@ -97,9 +103,7 @@ function placeWhere(el: HTMLDivElement | null, t: number) {
   const label = el.querySelector<HTMLElement>('[data-where-cv]');
   if (label && label.textContent !== cv) label.textContent = cv;
   el.toggleAttribute('data-empty', !cv);
-  const top = 64;
-  const bottom = window.innerHeight * 0.72 - 60;
-  el.style.transform = `translateY(${Math.round(top + t * Math.max(0, bottom - top))}px)`;
+  el.style.transform = `translateY(${y}px)`;
 }
 
 export function ReaderShell({
@@ -109,7 +113,6 @@ export function ReaderShell({
   bookId,
   bookName,
   stop,
-  readOnOpen,
   library = false,
   themes = [],
   threads = [],
@@ -148,8 +151,8 @@ export function ReaderShell({
   const [scrolled, setScrolled] = useState(0);
   const [done, setDone] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const endRef = useRef<HTMLDivElement>(null);
   const whereRef = useRef<HTMLDivElement>(null);
+  const checkRef = useRef<HTMLButtonElement>(null);
 
   // Focus the page heading after every navigation (PLAN §10 accessibility), and mark the page as
   // interactive (tests wait for this before using the keyboard).
@@ -161,7 +164,8 @@ export function ReaderShell({
     if (transition.pending?.kind === 'paper-in') void reveal();
   }, [id]);
 
-  // Progress: read state, completion when the end is in view, "Continue" position.
+  // Progress: the read state and the "Continue" position. A reading is marked read only by the
+  // reader's own check (owner, 2026-12-10), never by opening it or scrolling to its end.
   useEffect(() => {
     let was = readProgress(ledger)[id] ?? null;
     const sync = () => {
@@ -173,21 +177,9 @@ export function ReaderShell({
     };
     sync();
     window.addEventListener(CHANGE_EVENT, sync);
-    if (tracked && readOnOpen) markRead(id, ledger);
     if (keepsPlace) writeLast({ sectionId: id });
-    const end = endRef.current;
-    let io: IntersectionObserver | null = null;
-    if (tracked && end && 'IntersectionObserver' in window) {
-      io = new IntersectionObserver((entries) => {
-        if (entries.some((e) => e.isIntersecting)) markRead(id, ledger);
-      });
-      io.observe(end);
-    }
-    return () => {
-      window.removeEventListener(CHANGE_EVENT, sync);
-      io?.disconnect();
-    };
-  }, [id, keepsPlace, tracked, ledger, readOnOpen]);
+    return () => window.removeEventListener(CHANGE_EVENT, sync);
+  }, [id, keepsPlace, tracked, ledger]);
 
   // A verse reached by its link inside a closed fold is shown (threads, themes, shared links).
   useEffect(() => {
@@ -207,7 +199,7 @@ export function ReaderShell({
         const max = document.documentElement.scrollHeight - window.innerHeight;
         const t = max > 0 ? Math.min(1, y / max) : 1;
         setScrolled(t);
-        placeWhere(whereRef.current, t);
+        placeWhere(whereRef.current, t, checkRef.current);
         setHidden(y > lastY && y > 80);
         lastY = y;
         const now = Date.now();
@@ -317,6 +309,26 @@ export function ReaderShell({
         <span className={styles.whereBook}>{bookName?.replace(/\s*\(excursion\)$/, '')}</span>{' '}
         <span data-where-cv />
       </div>
+      {/* The read check (owner, 2026-12-10): a box the reader ticks when done, riding down the
+          right edge below the marker and staying in view to the end of the page. */}
+      {tracked ? (
+        <button
+          ref={checkRef}
+          type="button"
+          role="checkbox"
+          aria-checked={!!done}
+          aria-label="Mark as read"
+          className={styles.readCheck}
+          data-testid="read-check"
+          data-done={done ? '' : undefined}
+          onClick={() => (done ? markUnread(id, ledger) : markRead(id, ledger))}
+        >
+          <span className={styles.readBox} aria-hidden="true" />
+          <span className={styles.readCheckLabel} aria-hidden="true">
+            {done ? 'Read' : 'Mark read'}
+          </span>
+        </button>
+      ) : null}
       {/* Which Bible, from anywhere in the reading (owner, 2026-11-17): a tab on the right edge,
           clear of the text and of the pills at the foot of the screen. */}
       <TranslationPicker className={styles.translationTab} testId="reader-translation" abbr />
@@ -365,31 +377,11 @@ export function ReaderShell({
       ) : null}
       {children}
 
-      <div ref={endRef} className={styles.end} aria-hidden="true" />
       <nav className={styles.pathNav} aria-label={library ? 'Library' : 'Reading path'}>
-        {tracked ? (
-          <div className={styles.readState}>
-            {done ? (
-              <>
-                <span className={styles.readMark}>Read</span>
-                <button
-                  type="button"
-                  className={styles.linkButton}
-                  onClick={() => markUnread(id, ledger)}
-                >
-                  Mark as unread
-                </button>
-              </>
-            ) : (
-              <button
-                type="button"
-                className={styles.quietButton}
-                onClick={() => markRead(id, ledger)}
-              >
-                Mark as read
-              </button>
-            )}
-          </div>
+        {tracked && done ? (
+          <p className={styles.readState} data-testid="read-state">
+            <span className={styles.readMark}>Read</span>
+          </p>
         ) : null}
         {next ? (
           <Link

@@ -50,10 +50,13 @@ test.describe('the library', () => {
       await expect(page.locator('[data-verse]').first()).toBeVisible();
       expect(await serious(page)).toEqual([]);
 
-      // Reading to the end counts in the library's own ledger (P5.4), never the path's progress
-      // or its "Continue" place.
+      // Reaching the end marks nothing; the reader's tick counts in the library's own ledger
+      // (P5.4), never the path's progress or its "Continue" place.
       await page.getByTestId('next-link').scrollIntoViewIfNeeded();
-      await expect(page.getByText('Read', { exact: true })).toBeVisible();
+      const check = page.getByRole('checkbox', { name: 'Mark as read' });
+      await expect(check).not.toBeChecked();
+      await check.click();
+      await expect(check).toBeChecked();
       const stored = await page.evaluate(() => ({
         last: localStorage.getItem('sas:v1:last'),
         progress: localStorage.getItem('sas:v1:progress'),
