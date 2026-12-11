@@ -37,3 +37,11 @@ pair on (`perf.spec.ts`) runs on Chromium only. On a real phone:
 | 16  | Back on the map, tap an arc; open a card's arrow; tap "Read …".                 | The arc's threads list; the card opens to its explanation; the reading opens at the verse with a "Back to …" pill. |
 | 17  | In a reading with threads (e.g. Luke 1), tap a gold thread mark beside a verse. | Its threads open in a dialog grouped by direction; closing it returns to the verse.                                |
 | 18  | Repeat 12–16 with Reduce Motion on, and in a private tab.                       | Arcs appear without fading; in a private tab the filters start at Old ↔ New after each reload.                     |
+
+## Marking a reading read (owner, 2026-12-10)
+
+| #   | Do this                                                                                 | Expect                                                                                                   |
+| --- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| 19  | Open a reading and scroll to its end; follow a thread to another reading and come back. | Nothing is marked read. A box on the right edge, below the chapter and verse, moves down with the page.  |
+| 20  | Scroll on into the threads at the foot of the page.                                     | The chapter-and-verse marker fades out; the box stays.                                                   |
+| 21  | Tick the box; open the book's map; come back and untick it.                             | Ticked, the station shows as read on the map (Android phones give a short buzz); unticked, it is unread. |

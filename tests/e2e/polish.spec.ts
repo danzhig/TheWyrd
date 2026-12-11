@@ -40,15 +40,12 @@ test.describe('ambient polish', () => {
       page.evaluate(() => (window as unknown as { __vibrate: unknown[] }).__vibrate);
     await page.goto('/read/gen-01/');
     await expect(page.locator('html')).toHaveAttribute('data-reader', 'gen-01');
-    await page
-      .getByRole('button', { name: 'Mark as read' })
-      .evaluate((b) => (b as HTMLElement).click());
+    const check = page.getByRole('checkbox', { name: 'Mark as read' });
+    await check.click();
     await expect.poll(calls).toEqual([12]);
-    // Unmarking does not tick (pressed without scrolling, which would mark it read again).
-    await page
-      .getByRole('button', { name: 'Mark as unread' })
-      .evaluate((b) => (b as HTMLElement).click());
-    await expect(page.getByRole('button', { name: 'Mark as read' })).toBeVisible();
+    // Unmarking does not tick.
+    await check.click();
+    await expect(check).not.toBeChecked();
     await page.waitForTimeout(200);
     expect(await calls()).toEqual([12]);
     await context.close();
@@ -59,10 +56,9 @@ test.describe('ambient polish', () => {
     const page = await context.newPage();
     await page.goto('/read/gen-01/');
     await expect(page.locator('html')).toHaveAttribute('data-reader', 'gen-01');
-    await page
-      .getByRole('button', { name: 'Mark as read' })
-      .evaluate((b) => (b as HTMLElement).click());
-    await expect(page.getByText('Read', { exact: true })).toBeVisible();
+    const check = page.getByRole('checkbox', { name: 'Mark as read' });
+    await check.click();
+    await expect(check).toBeChecked();
     expect(
       await page.evaluate(() => (window as unknown as { __vibrate: unknown[] }).__vibrate),
     ).toEqual([]);

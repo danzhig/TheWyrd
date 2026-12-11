@@ -149,21 +149,31 @@ test.describe('reader', () => {
     await expect(page.locator('#page-heading')).toBeFocused();
   });
 
-  test('progress: mark as read, skims count once seen, content notes can be hidden', async ({
+  test('progress: only the reader’s check marks a reading read; content notes can be hidden', async ({
     page,
   }) => {
     await open(page, 'gen-01');
-    // Without scrolling: reaching the end marks the section read and replaces the button.
-    await page
-      .getByRole('button', { name: 'Mark as read' })
-      .evaluate((b) => (b as HTMLElement).click());
-    await expect(page.getByText('Read', { exact: true })).toBeVisible();
+    const check = page.getByRole('checkbox', { name: 'Mark as read' });
+    // Reaching the end marks nothing by itself (owner, 2026-12-10): the reader ticks the box.
+    await page.getByTestId('next-link').scrollIntoViewIfNeeded();
+    await expect(check).toBeVisible();
+    await expect(check).not.toBeChecked();
+    await check.click();
+    await expect(check).toBeChecked();
+    await expect(page.getByTestId('read-state')).toBeVisible();
+    // Opening a whole-section skim no longer counts it either.
     await open(page, 'gen-15');
-    await expect(page.getByRole('button', { name: 'Mark as unread' })).toBeVisible();
+    await expect(check).not.toBeChecked();
     const progress = await page.evaluate(() =>
       JSON.parse(localStorage.getItem('sas:v1:progress') ?? '{}'),
     );
-    expect(Object.keys(progress).sort()).toEqual(['gen-01', 'gen-15']);
+    expect(Object.keys(progress)).toEqual(['gen-01']);
+    // Unticking it takes it back.
+    await open(page, 'gen-01');
+    await expect(check).toBeChecked();
+    await check.click();
+    await expect(check).not.toBeChecked();
+    await expect(page.getByTestId('read-state')).toHaveCount(0);
     await open(page, 'judg-10');
     await expect(page.getByTestId('content-note')).toBeVisible();
     await page.getByRole('button', { name: 'Hide this note' }).click();
@@ -193,12 +203,9 @@ test.describe('reader', () => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await open(page, 'gen-01');
-    // Press without scrolling: scrolling to the end marks the section read by itself, which would
-    // replace the button mid-click on a phone.
-    await page
-      .getByRole('button', { name: 'Mark as read' })
-      .evaluate((b) => (b as HTMLElement).click());
-    await expect(page.getByText('Read', { exact: true })).toBeVisible();
+    const check = page.getByRole('checkbox', { name: 'Mark as read' });
+    await check.click();
+    await expect(check).toBeChecked();
     await page.getByTestId('next-link').click();
     await page.waitForURL(/\/read\/gen-02\/$/);
     expect(errors).toEqual([]);

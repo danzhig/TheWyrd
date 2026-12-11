@@ -39,7 +39,7 @@ Everything else has the same chapter and verse number in both.
 | esth-02 | Vashti Deposed | 1 | 1:1b–22 | 1:1!b “And it came to pass after these things …” | 1:22 “… men might be feared in their own houses.” |
 | esth-03 | Esther Becomes Queen | 2 | 2:1–23 | 2:1 “After this, the king’s anger was pacified, and …” | 2:23 “… the goodwill shown by Mordecai, as a commendation.” |
 | esth-04 | Haman's Decree | 3; B:1-7 | 3:1–15 | 3:1 “After this, King Ahasuerus highly honored Haman the …” | 3:15 “… began to drink, but the city was confused.” |
-| esth-05 | Mordecai's Appeal and the Two Prayers | 4; C:1-30 | 4:1–47 | 4:1 “But Mordecai, having perceived what was done, tore …” | 4:47 “… who devise mischief. Deliver me from my fear.]” |
+| esth-05 | Mordecai's Appeal and the Two Prayers | 4; C:1-30 | 4:1–47 | 4:1 “But Mordecai, having perceived what was done, tore …” | 4:47 “… who devise mischief. Deliver me from my fear.”]” |
 | esth-06 | Esther Before the King | D:1-16; 5 | 5:1–14 | 5:1 “It came to pass on the third day, …” | 5:14 “… saying pleased Haman, and the gallows was prepared.” |
 | esth-07 | The Sleepless King | 6 | 6:1–14 | 6:1 “The Lord removed sleep from the king that …” | 6:14 “… Haman to the banquet which Esther had prepared.” |
 | esth-08 | Haman's Fall | 7 | 7:1–10 | 7:1 “So the king and Haman went in to …” | 7:10 “… for Mordecai. Then the king’s wrath was abated.” |
